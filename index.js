@@ -1,64 +1,68 @@
+import express from "express"
+import cors from "cors"
+import mysql2 from "mysql2"
+import "dotenv/config"
 
-import express from "express";
-import cors from "cors";
-import mysql2 from "mysql2";
-import "dotenv/config";
+const app = express()
 
-const app = express();
-
-app.use(express.json());
-app.use(cors());
+app.use(express.json())
+app.use(cors())
 
 const sql = mysql2.createPool({
     host: process.env.HOST_BANCO,
     user: process.env.USUARIO_BANCO,
     password: process.env.SENHA_BANCO,
     database: process.env.NOME_BANCO
-});
+})
 
-// ROTA GET - BUSCAR MÚSICAS
+// ROTA GET - LISTAR MÚSICAS
 app.get("/", (request, response) => {
-
-    const comandoSelect = "SELECT * FROM musicas_sofiapelario";
+    const comandoSelect = "SELECT * FROM musicas_sofiapelario"
 
     sql.query(comandoSelect, (error, data) => {
-
         if (error) {
-            console.log(error);
-            return;
+            console.log(error)
+            return
         }
 
-        response.json(data);
-
-    });
-
-});
+        response.json(data)
+    })
+})
 
 // ROTA POST - CADASTRAR MÚSICAS
 app.post("/cadastrar", (request, response) => {
+    const { titulo, artista, genero, ano, duracao } = request.body
 
-    const { titulo, artista, genero, ano, duracao } = request.body;
-
-    const comandoInsert = "INSERT INTO musicas_sofiapelario(titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)";
+    const comandoInsert = "INSERT INTO musicas_sofiapelario(titulo, artista, genero, ano, duracao) VALUES (?, ?, ?, ?, ?)"
 
     sql.query(comandoInsert, [titulo, artista, genero, ano, duracao], (error) => {
-
         if (error) {
-            console.log(error);
-            return;
+            console.log(error)
+            return
         }
 
-        response.status(201).json({
-            mensagem: "Música cadastrada com sucesso!"
-        });
+        response.status(201).json({ mensagem: "Música cadastrada com sucesso!" })
+    })
+})
 
-    });
+// ROTA DELETE - APAGAR MÚSICAS
+app.delete("/apagar/:id", (request, response) => {
+    const { id } = request.params
 
-});
+    const comandoDelete = "DELETE FROM musicas_sofiapelario WHERE id = ?"
 
-// INICIAR SERVIDOR
+    sql.query(comandoDelete, [id], (error) => {
+        if (error) {
+            console.log(error)
+            return
+        }
+
+        response.json({ mensagem: "Música apagada com sucesso!" })
+    })
+})
+
 app.listen(3000, () => {
-    console.log("Servidor online");
-});
+    console.log("Servidor online")
+})
 
 export default app;

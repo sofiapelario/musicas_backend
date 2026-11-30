@@ -29,7 +29,7 @@ app.get("/", (request, response) => {
     })
 })
 
-// ROTA POST - CADASTRAR MÚSICAS
+// ROTA POST - CADASTRAR MÚSICA
 app.post("/cadastrar", (request, response) => {
     const { titulo, artista, genero, ano, duracao } = request.body
 
@@ -45,7 +45,7 @@ app.post("/cadastrar", (request, response) => {
     })
 })
 
-// ROTA DELETE - APAGAR MÚSICAS
+// ROTA DELETE - APAGAR MÚSICA
 app.delete("/apagar/:id", (request, response) => {
     const { id } = request.params
 
@@ -61,8 +61,41 @@ app.delete("/apagar/:id", (request, response) => {
     })
 })
 
+// ROTA GET - BUSCAR UMA MÚSICA PELO ID
+app.get("/musica/:id", (request, response) => {
+    const { id } = request.params
+
+    const comandoSelect = "SELECT * FROM musicas_sofiapelario WHERE id = ?"
+
+    sql.query(comandoSelect, [id], (error, data) => {
+        if (error) {
+            console.log(error)
+            return
+        }
+
+        response.json(data[0])
+    })
+})
+
+// ROTA PUT - EDITAR MÚSICA
+app.put("/editar/:id", (request, response) => {
+    const { id } = request.params
+    const { titulo, artista, genero, ano, duracao } = request.body
+
+    const comandoUpdate = "UPDATE musicas_sofiapelario SET titulo = ?, artista = ?, genero = ?, ano = ?, duracao = ? WHERE id = ?"
+
+    sql.query(comandoUpdate, [titulo, artista, genero, ano, duracao, id], (error) => {
+        if (error) {
+            console.log(error)
+            return
+        }
+
+        response.json({ mensagem: "Música alterada com sucesso!" })
+    })
+})
+
 app.listen(3000, () => {
     console.log("Servidor online")
 })
 
-export default app;
+export default app
